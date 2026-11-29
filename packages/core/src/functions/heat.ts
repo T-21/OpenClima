@@ -20,6 +20,9 @@ export function computeCcc(cfg: Config['ccc']['z1'], outside: number | undefined
 
 /* ------------------------------------------------------------------ RTC */
 
+/** Room temperature margin (K) before RTC moves to another band. */
+export const RTC_HYST = 0.1;
+
 /**
  * Room Temperature Correction: shifts the water target depending on how far
  * the room is from its setpoint. dt = room - setpoint (positive = too warm).
@@ -96,7 +99,11 @@ export function prepareHeat(ctx: TickContext): Record<ZoneId, { startWater?: num
         rtc = mem.rtc[z].correction; // keep last known correction rather than jumping to 0
       } else {
         const sp = effectiveRoomSetpoint(cfg, z);
-        rtc = rtcCorrection(rtcCfg, round1(room.value - sp));
+        const dt = room.value - sp;
+        rtc = rtcCorrection(rtcCfg, round1(dt));
+        // Hysteresis: a room temperature hovering on a band boundary keeps the current band.
+        const prev = mem.rtc[z].correction;
+        if (rtc !== prev && (rtcCorrection(rtcCfg, round1(dt + RTC_HYST)) === prev || rtcCorrection(rtcCfg, round1(dt - RTC_HYST)) === prev)) rtc = prev;
         rtcState = 'ok';
         if (rtc !== mem.rtc[z].correction) {
           ctx.ev.info(`rtc.${z}`, 'rtc.correction', `RTC ${z}: correction ${mem.rtc[z].correction} → ${rtc} K (room ${round1(room.value)} °C, setpoint ${sp} °C)`, {

@@ -1,0 +1,13 @@
+OpenClima
+Copyright (C) 2026 Toine Pel
+
+This product includes data derived from HeishaMon
+(https://github.com/Egyras/HeishaMon), licensed under the Mozilla Public
+License 2.0: the heat pump model table in
+packages/adapter-heishamon/src/data/models.ts, generated from
+HeatPumpType.md. The MQTT topic and command names follow the HeishaMon
+documentation (MQTT-Topics.md).
+
+"Panasonic" and "Aquarea" are trademarks of Panasonic Holdings Corporation.
+OpenClima is an independent project and is not affiliated with or endorsed
+by Panasonic.

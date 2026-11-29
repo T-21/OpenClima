@@ -46,6 +46,26 @@ describe('RTC', () => {
   });
 });
 
+describe('RTC hysteresis', () => {
+  it('keeps the band while the room hovers on its boundary', () => {
+    const s = new Sim((c) => {
+      c.rtc.z1.enabled = true;
+      c.rtc.z1.roomSetpoint = 21;
+    });
+    const room = (v: number) => (s.inputs.roomTemp.z1 = { value: v, ts: s.now, stale: false, origin: 'binding' });
+    room(20.4);
+    expect(s.step().status.zones.z1.rtc).toBe(2);
+    room(20.45);
+    expect(s.step().status.zones.z1.rtc).toBe(2);
+    room(20.5);
+    expect(s.step().status.zones.z1.rtc).toBe(2);
+    room(20.4);
+    expect(s.step().status.zones.z1.rtc).toBe(2);
+    room(20.55);
+    expect(s.step().status.zones.z1.rtc).toBe(1);
+  });
+});
+
 describe('helpers', () => {
   it('dew point', () => {
     expect(dewPoint(25, 60)).toBeCloseTo(16.7, 0);
