@@ -10,7 +10,7 @@ export function Section({ title, aside, children, className }: { title?: ReactNo
     <section className={cx('mb-8', className)}>
       {(title || aside) && (
         <div className="mb-3 flex items-baseline justify-between gap-4">
-          {title && <h2 className="text-[17px] font-semibold">{title}</h2>}
+          {title && <h2 className="text-[19px] font-bold">{title}</h2>}
           {aside}
         </div>
       )}
@@ -62,11 +62,11 @@ export function Button({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-[14px] font-medium transition-colors disabled:opacity-40',
+        'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-[14.5px] font-semibold transition-colors disabled:opacity-40',
         kind === 'primary' && 'bg-[var(--color-water)] text-white hover:brightness-110',
         kind === 'danger' && 'bg-[var(--color-alert)] text-white hover:brightness-110',
-        kind === 'default' && 'border b-line bg-panel hover:border-[var(--ink-3)]',
-        kind === 'ghost' && 't-2 hover:t-ink hover:bg-[var(--line)]/40',
+        kind === 'default' && 'bg-[var(--panel-2)] hover:brightness-125',
+        kind === 'ghost' && 't-2 hover:t-ink hover:bg-[var(--panel-2)]',
         className,
       )}
     >
@@ -132,13 +132,13 @@ export function NumberInput({
 export function Stepper({ value, onChange, step = 0.5, min, max, unit = '°C', size = 'lg', label }: { value: number | undefined; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string; size?: 'lg' | 'md'; label: string }) {
   const v = value ?? 0;
   const set = (n: number) => onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, Math.round(n * 10) / 10)));
-  const btn = 'flex h-9 w-9 items-center justify-center rounded-full border b-line hover:border-[var(--ink-3)] disabled:opacity-30';
+  const btn = 'flex h-10 w-10 items-center justify-center rounded-full bg-[var(--panel)] border b-line hover:brightness-125 disabled:opacity-30';
   return (
     <div className="flex items-center gap-3" role="group" aria-label={label}>
       <button type="button" className={btn} aria-label={`${label} −${step}`} onClick={() => set(v - step)} disabled={min !== undefined && v <= min}>
         <Minus size={16} />
       </button>
-      <span className={cx('num min-w-[4ch] text-center font-semibold', size === 'lg' ? 'text-[30px] leading-none' : 'text-[22px] leading-none')}>
+      <span className={cx('metric min-w-[4ch] text-center', size === 'lg' ? 'text-[32px]' : 'text-[24px]')}>
         {value === undefined ? '–' : v.toFixed(step < 1 ? 1 : 0)}
         <span className="t-3 ml-0.5 text-[14px] font-medium">{unit}</span>
       </span>
@@ -204,7 +204,7 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
     <dialog
       ref={ref}
       onClose={onClose}
-      className="m-auto w-[min(640px,calc(100vw-24px))] rounded-2xl border b-line bg-panel p-0 t-ink shadow-2xl backdrop:bg-black/40"
+      className="m-auto w-[min(640px,calc(100vw-24px))] rounded-[22px] border b-line bg-panel p-0 t-ink shadow-2xl backdrop:bg-black/70"
     >
       <div className="flex items-center justify-between border-b b-line px-5 py-3.5">
         <h2 className="text-[17px] font-semibold">{title}</h2>
@@ -244,7 +244,7 @@ export function Toasts() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 md:bottom-6" aria-live="polite">
       {list.map((t) => (
-        <div key={t.id} className={cx('pointer-events-auto rounded-lg px-4 py-2.5 text-[14px] shadow-lg', t.tone === 'warn' ? 'bg-[var(--color-alert)] text-white' : 'bg-[var(--ink)] text-[var(--bg)]')}>
+        <div key={t.id} className={cx('pointer-events-auto rounded-lg px-4 py-2.5 text-[14px] shadow-lg', t.tone === 'warn' ? 'bg-[var(--color-alert)] text-white' : 'bg-[var(--panel-2)] t-ink border b-line')}>
           {t.text}
         </div>
       ))}

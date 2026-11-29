@@ -199,7 +199,7 @@ export function SettingsPage() {
   if (!s) return null;
   return (
     <div className="max-w-[860px]">
-      <h1 className="mb-5 text-[24px] font-semibold">{t('settings.title')}</h1>
+      <h1 className="mb-5 metric text-[38px] md:text-[44px]">{t('settings.title')}</h1>
       <Section title={t('settings.control')}>
         <div className="surface px-5 py-2">
           <ConfigForm
@@ -228,6 +228,16 @@ export function SettingsPage() {
           <ConfigForm
             fields={[
               { kind: 'select', path: 'ui.language', label: t('settings.language'), options: [{ value: 'nl', label: 'Nederlands' }, { value: 'en', label: 'English' }] },
+              {
+                kind: 'select',
+                path: 'ui.theme',
+                label: tr('Theme', 'Thema'),
+                options: [
+                  { value: 'dark', label: tr('Dark', 'Donker') },
+                  { value: 'light', label: tr('Light', 'Licht') },
+                  { value: 'system', label: tr('Follow system', 'Systeem volgen') },
+                ],
+              },
               { kind: 'select', path: 'ui.timezone', label: t('settings.timezone'), options: TIMEZONES.map((z) => ({ value: z, label: z })) },
               { kind: 'number', path: 'stats.degreeDayBase', label: t('settings.ddBase'), unit: '°C', step: 0.5 },
               { kind: 'number', path: 'heishamon.commandIntervalMs', label: tr('Time between commands', 'Tijd tussen commando’s'), unit: 'ms', step: 100, min: 500 },

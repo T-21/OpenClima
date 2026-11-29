@@ -42,7 +42,7 @@ export function EventsPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[24px] font-semibold">{t('events.title')}</h1>
+        <h1 className="metric text-[38px] md:text-[44px]">{t('events.title')}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex rounded-lg border b-line p-0.5" role="tablist" aria-label={t('events.filter')}>
             {FILTERS.map((f) => (

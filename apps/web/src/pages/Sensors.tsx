@@ -153,7 +153,7 @@ export function SensorsPage() {
   if (!s) return null;
   return (
     <div>
-      <h1 className="mb-1 text-[24px] font-semibold">{t('sensors.title')}</h1>
+      <h1 className="mb-1 metric text-[38px] md:text-[44px]">{t('sensors.title')}</h1>
       <p className="t-2 mb-5 max-w-[72ch] text-[14.5px]">{t('sensors.intro')}</p>
       {roles.map((r) => (
         <RoleEditor key={r} s={s} role={r} topics={topics} entities={entities} />

@@ -343,6 +343,7 @@ export const configSchema = z.object({
   ui: z
     .object({
       language: z.enum(['nl', 'en']).default('en'),
+      theme: z.enum(['dark', 'light', 'system']).default('dark'),
       timezone: z.string().default('Europe/Amsterdam'),
       setupComplete: z.boolean().default(false),
     })

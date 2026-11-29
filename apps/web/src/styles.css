@@ -1,49 +1,48 @@
 @import 'tailwindcss';
-@import '@fontsource/barlow/400.css';
-@import '@fontsource/barlow/500.css';
-@import '@fontsource/barlow/600.css';
-@import '@fontsource/barlow-semi-condensed/500.css';
-@import '@fontsource/barlow-semi-condensed/600.css';
+@import '@fontsource-variable/figtree';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Barlow', system-ui, sans-serif;
-  --font-num: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-num: 'Figtree Variable', system-ui, sans-serif;
 
-  --color-paper: #edf1f0;
-  --color-panel: #f8faf9;
-  --color-ink: #18252c;
-  --color-ink-2: #4b5b62;
-  --color-ink-3: #7f8d92;
-  --color-line: #cfd8d7;
-  --color-cold: #3f86b5;
-  --color-warm: #e3a13a;
-  --color-hot: #d06b32;
-  --color-water: #2c8c80;
-  --color-alert: #c8553d;
-  --color-ok: #3d8f5a;
+  /* Semantic colours, tuned for a black background. */
+  --color-power: #8b5cf6; /* electricity consumed */
+  --color-heat: #f59e0b; /* heat produced, warm water */
+  --color-hot: #f97316;
+  --color-cold: #3b82f6;
+  --color-green: #22c55e; /* gain: COP, solar, export */
+  --color-water: #14b8a6; /* room, accent */
+  --color-pink: #ec4899; /* hot water tank */
+  --color-alert: #ef4444;
+  --color-ok: #22c55e;
+  --color-warm: #f59e0b;
 }
 
+/* Dark is the default look. */
 :root {
-  color-scheme: light;
-  --bg: var(--color-paper);
-  --panel: var(--color-panel);
-  --ink: var(--color-ink);
-  --ink-2: var(--color-ink-2);
-  --ink-3: var(--color-ink-3);
-  --line: var(--color-line);
-  --focus: #2c8c80;
-}
-.dark {
   color-scheme: dark;
-  --bg: #15212a;
-  --panel: #1c2a34;
-  --ink: #e4ebea;
-  --ink-2: #a9b7b9;
-  --ink-3: #75868a;
-  --line: #2d3d48;
-  --focus: #5cc3b5;
+  --bg: #000000;
+  --panel: #0f0f11;
+  --panel-2: #1c1c1f;
+  --ink: #ffffff;
+  --ink-2: #c8c8cd;
+  --ink-3: #8c8c93;
+  --line: #2b2b30;
+  --focus: #14b8a6;
+  --radius: 22px;
+}
+.light {
+  color-scheme: light;
+  --bg: #f2f2f5;
+  --panel: #ffffff;
+  --panel-2: #ececf0;
+  --ink: #0d0d10;
+  --ink-2: #48484f;
+  --ink-3: #7c7c84;
+  --line: #e0e0e6;
+  --focus: #0d9488;
 }
 
 html,
@@ -64,13 +63,21 @@ body {
 .num {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+
+/* Big metric numbers. */
+.metric {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .surface {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 
 .t-ink {
@@ -88,6 +95,9 @@ body {
 .bg-panel {
   background: var(--panel);
 }
+.bg-panel-2 {
+  background: var(--panel-2);
+}
 .bg-page {
   background: var(--bg);
 }
@@ -95,7 +105,7 @@ body {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 input,
@@ -104,13 +114,17 @@ textarea {
   font: inherit;
   color: inherit;
 }
+select option {
+  background: var(--panel);
+  color: var(--ink);
+}
 
 .field {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 6px 10px;
-  min-height: 36px;
+  background: var(--panel-2);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 7px 12px;
+  min-height: 38px;
 }
 .field:focus {
   outline: none;

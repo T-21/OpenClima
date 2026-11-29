@@ -267,7 +267,7 @@ export function FunctionsPage() {
 
   return (
     <div>
-      <h1 className="mb-1 text-[24px] font-semibold">{t('nav.functions')}</h1>
+      <h1 className="mb-1 metric text-[38px] md:text-[44px]">{t('nav.functions')}</h1>
       <p className="t-2 mb-5 max-w-[70ch] text-[14.5px]">{t('setup.safe')}</p>
       {notControlled.length > 0 && (
         <div className="surface mb-5 flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-[14px]">

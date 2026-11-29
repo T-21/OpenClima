@@ -245,7 +245,7 @@ export function SchedulesPage() {
   return (
     <div>
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h1 className="text-[24px] font-semibold">{t('sched.title')}</h1>
+        <h1 className="metric text-[38px] md:text-[44px]">{t('sched.title')}</h1>
         <Button kind="primary" onClick={() => setEdit(fresh())}>
           <Plus size={16} /> {t('sched.new')}
         </Button>
