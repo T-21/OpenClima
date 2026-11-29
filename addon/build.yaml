@@ -1,0 +1,4 @@
+# The add-on reuses the published OpenClima image; only the user changes.
+build_from:
+  aarch64: ghcr.io/t-21/openclima:0.1.0
+  amd64: ghcr.io/t-21/openclima:0.1.0

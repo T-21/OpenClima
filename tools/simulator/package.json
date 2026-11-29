@@ -1,0 +1,19 @@
+{
+  "name": "@openclima/simulator",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Simulated Panasonic heat pump on HeishaMon MQTT topics, for development and tests.",
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "aedes": "^1.2.0",
+    "mqtt": "^5.16.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.12"
+  }
+}

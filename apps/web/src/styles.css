@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+
+  /* One colour per quantity, everywhere in the app. Bright enough to glow on black. */
+  --color-power: #a78bfa; /* electricity consumed */
+  --color-heat: #fbbf24; /* heat delivered */
+  --color-flow: #fb923c; /* flow (outlet) water */
+  --color-return: #fde047; /* return water */
+  --color-room: #22d3ee; /* rooms; also the interactive accent */
+  --color-outside: #60a5fa;
+  --color-dhw: #f472b6; /* hot water tank */
+  --color-gain: #a3e635; /* COP and other gains */
+  --color-comp: #34d399; /* compressor */
+  --color-soft: #c084fc; /* SoftStart */
+  --color-alert: #f87171;
+  --color-warn: #fbbf24;
+  --color-accent: #22d3ee;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --panel: #0b0b0d;
+  --panel-2: #161619;
+  --panel-3: #202024;
+  --ink: #f5f5f7;
+  --ink-2: #b4b4bc;
+  --ink-3: #75757e;
+  --line: #1f1f24;
+  --line-2: #2c2c32;
+  --focus: #22d3ee;
+  --on-accent: #001317;
+  --glow: 1;
+}
+.light {
+  color-scheme: light;
+  --bg: #f3f3f6;
+  --panel: #ffffff;
+  --panel-2: #f1f1f4;
+  --panel-3: #e6e6eb;
+  --ink: #0b0b0e;
+  --ink-2: #4a4a52;
+  --ink-3: #7d7d86;
+  --line: #e7e7ec;
+  --line-2: #d6d6dd;
+  --focus: #0891b2;
+  --on-accent: #ffffff;
+  --glow: 0;
+  --color-power: #7c3aed;
+  --color-heat: #d97706;
+  --color-flow: #ea580c;
+  --color-return: #ca8a04;
+  --color-room: #0891b2;
+  --color-outside: #2563eb;
+  --color-dhw: #db2777;
+  --color-gain: #65a30d;
+  --color-comp: #059669;
+  --color-soft: #9333ea;
+  --color-alert: #dc2626;
+  --color-warn: #d97706;
+  --color-accent: #0891b2;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.5;
+  font-feature-settings: 'tnum' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Numbers: tabular so columns and live values do not jump. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Big values. The colour comes from the element, the glow follows it. */
+.metric {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+.glow {
+  text-shadow: 0 0 calc(22px * var(--glow)) color-mix(in srgb, currentColor calc(55% * var(--glow)), transparent);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.well {
+  background: var(--panel-2);
+  border-radius: 14px;
+}
+
+.t-ink {
+  color: var(--ink);
+}
+.t-2 {
+  color: var(--ink-2);
+}
+.t-3 {
+  color: var(--ink-3);
+}
+.b-line {
+  border-color: var(--line);
+}
+
+/* Small label above values and sections. Sentence case, not caps. */
+.label {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.field {
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  border-radius: 11px;
+  padding: 0 12px;
+  height: 38px;
+  transition: border-color 120ms;
+}
+.field:hover {
+  border-color: color-mix(in srgb, var(--ink-3) 60%, var(--line-2));
+}
+.field:focus,
+.field:focus-within {
+  outline: none;
+  border-color: var(--focus);
+}
+.field input {
+  background: transparent;
+  outline: none;
+  border: 0;
+  min-width: 0;
+}
+
+select.field {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2375757e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+/* Scrollbars that do not shout on black. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.pipe-flow {
+  stroke-dasharray: 6 18;
+  animation: flow 1.2s linear infinite;
+}
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipe-flow,
+  .pulse {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}
