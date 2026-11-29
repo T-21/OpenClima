@@ -1,83 +1,113 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/manrope';
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
 
 @theme {
-  --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --font-num: 'Figtree Variable', system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
 
-  /* Semantic colours, tuned for a black background. */
-  --color-power: #8b5cf6; /* electricity consumed */
-  --color-heat: #f59e0b; /* heat produced, warm water */
-  --color-hot: #f97316;
-  --color-cold: #3b82f6;
-  --color-green: #22c55e; /* gain: COP, solar, export */
-  --color-water: #14b8a6; /* room, accent */
-  --color-pink: #ec4899; /* hot water tank */
-  --color-alert: #ef4444;
-  --color-ok: #22c55e;
-  --color-warm: #f59e0b;
+  /* One colour per quantity, everywhere in the app. Bright enough to glow on black. */
+  --color-power: #a78bfa; /* electricity consumed */
+  --color-heat: #fbbf24; /* heat delivered */
+  --color-flow: #fb923c; /* flow (outlet) water */
+  --color-return: #fde047; /* return water */
+  --color-room: #22d3ee; /* rooms; also the interactive accent */
+  --color-outside: #60a5fa;
+  --color-dhw: #f472b6; /* hot water tank */
+  --color-gain: #a3e635; /* COP and other gains */
+  --color-comp: #34d399; /* compressor */
+  --color-soft: #c084fc; /* SoftStart */
+  --color-alert: #f87171;
+  --color-warn: #fbbf24;
+  --color-accent: #22d3ee;
 }
 
-/* Dark is the default look. */
 :root {
   color-scheme: dark;
   --bg: #000000;
-  --panel: #0f0f11;
-  --panel-2: #1c1c1f;
-  --ink: #ffffff;
-  --ink-2: #c8c8cd;
-  --ink-3: #8c8c93;
-  --line: #2b2b30;
-  --focus: #14b8a6;
-  --radius: 22px;
+  --panel: #0b0b0d;
+  --panel-2: #161619;
+  --panel-3: #202024;
+  --ink: #f5f5f7;
+  --ink-2: #b4b4bc;
+  --ink-3: #75757e;
+  --line: #1f1f24;
+  --line-2: #2c2c32;
+  --focus: #22d3ee;
+  --on-accent: #001317;
+  --glow: 1;
 }
 .light {
   color-scheme: light;
-  --bg: #f2f2f5;
+  --bg: #f3f3f6;
   --panel: #ffffff;
-  --panel-2: #ececf0;
-  --ink: #0d0d10;
-  --ink-2: #48484f;
-  --ink-3: #7c7c84;
-  --line: #e0e0e6;
-  --focus: #0d9488;
+  --panel-2: #f1f1f4;
+  --panel-3: #e6e6eb;
+  --ink: #0b0b0e;
+  --ink-2: #4a4a52;
+  --ink-3: #7d7d86;
+  --line: #e7e7ec;
+  --line-2: #d6d6dd;
+  --focus: #0891b2;
+  --on-accent: #ffffff;
+  --glow: 0;
+  --color-power: #7c3aed;
+  --color-heat: #d97706;
+  --color-flow: #ea580c;
+  --color-return: #ca8a04;
+  --color-room: #0891b2;
+  --color-outside: #2563eb;
+  --color-dhw: #db2777;
+  --color-gain: #65a30d;
+  --color-comp: #059669;
+  --color-soft: #9333ea;
+  --color-alert: #dc2626;
+  --color-warn: #d97706;
+  --color-accent: #0891b2;
 }
 
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.5;
+  font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+/* Numbers: tabular so columns and live values do not jump. */
 .num {
-  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 
-/* Big metric numbers. */
+/* Big values. The colour comes from the element, the glow follows it. */
 .metric {
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
   font-variant-numeric: tabular-nums;
 }
+.glow {
+  text-shadow: 0 0 calc(22px * var(--glow)) color-mix(in srgb, currentColor calc(55% * var(--glow)), transparent);
+}
 
-.surface {
+.card {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 20px;
+}
+.well {
+  background: var(--panel-2);
+  border-radius: 14px;
 }
 
 .t-ink {
@@ -92,25 +122,25 @@ body {
 .b-line {
   border-color: var(--line);
 }
-.bg-panel {
-  background: var(--panel);
-}
-.bg-panel-2 {
-  background: var(--panel-2);
-}
-.bg-page {
-  background: var(--bg);
+
+/* Small label above values and sections. Sentence case, not caps. */
+.label {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
 }
 
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 input,
 select,
-textarea {
+textarea,
+button {
   font: inherit;
   color: inherit;
 }
@@ -121,14 +151,46 @@ select option {
 
 .field {
   background: var(--panel-2);
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 7px 12px;
-  min-height: 38px;
+  border: 1px solid var(--line-2);
+  border-radius: 11px;
+  padding: 0 12px;
+  height: 38px;
+  transition: border-color 120ms;
 }
-.field:focus {
+.field:hover {
+  border-color: color-mix(in srgb, var(--ink-3) 60%, var(--line-2));
+}
+.field:focus,
+.field:focus-within {
   outline: none;
   border-color: var(--focus);
+}
+.field input {
+  background: transparent;
+  outline: none;
+  border: 0;
+  min-width: 0;
+}
+
+select.field {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2375757e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+/* Scrollbars that do not shout on black. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes flow {
@@ -140,8 +202,17 @@ select option {
   stroke-dasharray: 6 18;
   animation: flow 1.2s linear infinite;
 }
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .pipe-flow {
+  .pipe-flow,
+  .pulse {
     animation: none;
   }
   * {

@@ -84,8 +84,8 @@ export function FieldRows({ fields, draft, set }: { fields: FieldDef[]; draft: R
           control = <NumberInput ariaLabel={f.label} value={Number(v ?? 0) / scale} step={f.step} min={f.min} max={f.max} unit={f.unit} onChange={(n) => set(f.path, n * scale)} />;
         } else if (f.kind === 'bool') control = <Toggle label={f.label} checked={v === true} onChange={(b) => set(f.path, b)} />;
         else if (f.kind === 'select')
-          control = <Select ariaLabel={f.label} value={String(v ?? '')} options={f.options} onChange={(s) => set(f.path, f.numeric ? Number(s) : s)} />;
-        else control = <TextInput ariaLabel={f.label} className="w-72 max-w-full" type={f.type} placeholder={f.placeholder} value={String(v ?? '')} onChange={(s) => set(f.path, s)} />;
+          control = <Select ariaLabel={f.label} className="max-w-[min(100%,22rem)]" value={String(v ?? '')} options={f.options} onChange={(s) => set(f.path, f.numeric ? Number(s) : s)} />;
+        else control = <TextInput ariaLabel={f.label} className="w-full sm:w-72" type={f.type} placeholder={f.placeholder} value={String(v ?? '')} onChange={(s) => set(f.path, s)} />;
         return (
           <Row key={f.path} label={f.label} hint={f.hint}>
             {control}
@@ -100,12 +100,15 @@ export function SaveBar({ dirty, onSave, onReset }: { dirty: boolean; onSave: ()
   const t = useT();
   if (!dirty) return null;
   return (
-    <div className="mt-3 flex items-center justify-end gap-2">
-      <span className="t-3 mr-auto text-[13px]">{t('unsaved')}</span>
-      <Button kind="ghost" onClick={onReset}>
+    <div className="sticky bottom-[84px] z-10 mt-4 flex items-center justify-end gap-2 rounded-[14px] border b-line bg-[var(--panel-2)] py-2 pl-4 pr-2 shadow-[0_12px_30px_rgba(0,0,0,0.45)] md:bottom-4">
+      <span className="t-2 mr-auto flex items-center gap-2 text-[13px] font-semibold">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-warn)]" />
+        {t('unsaved')}
+      </span>
+      <Button kind="ghost" size="sm" onClick={onReset}>
         {t('cancel')}
       </Button>
-      <Button kind="primary" onClick={onSave}>
+      <Button kind="primary" size="sm" onClick={onSave}>
         {t('save')}
       </Button>
     </div>

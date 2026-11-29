@@ -3,7 +3,7 @@
   "short_name": "OpenClima",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#15212a",
-  "theme_color": "#15212a",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

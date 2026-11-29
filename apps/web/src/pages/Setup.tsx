@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, patchConfig, useStore } from '../api';
-import { Button, cx, TextInput, toast, Toggle } from '../components/ui';
+import { Logo } from '../components/Logo';
+import { Button, cx, Segmented, TextInput, toast, Toggle } from '../components/ui';
 import { translate, type Lang } from '../i18n';
 
 /** First-run wizard: language, MQTT broker, HeishaMon base topic, start mode. */
@@ -50,31 +51,25 @@ export function SetupWizard({ onSkip }: { onSkip: () => void }) {
 
   const steps = [
     <div key="lang" className="grid gap-3">
-      <h2 className="text-[18px] font-semibold">{t('setup.lang')}</h2>
-      <div className="flex gap-2">
-        {(['nl', 'en'] as Lang[]).map((l) => (
-          <button key={l} type="button" onClick={() => setLang(l)} className={cx('rounded-lg border px-4 py-2', l === lang ? 'border-[var(--color-water)] bg-[var(--color-water)] text-white' : 'b-line')}>
-            {l === 'nl' ? 'Nederlands' : 'English'}
-          </button>
-        ))}
-      </div>
+      <h2 className="text-[19px] font-extrabold tracking-[-0.02em]">{t('setup.lang')}</h2>
+      <Segmented value={lang} onChange={setLang} options={[{ value: 'nl' as Lang, label: 'Nederlands' }, { value: 'en' as Lang, label: 'English' }]} />
     </div>,
     <div key="mqtt" className="grid gap-3">
-      <h2 className="text-[18px] font-semibold">{t('setup.mqtt')}</h2>
+      <h2 className="text-[19px] font-extrabold tracking-[-0.02em]">{t('setup.mqtt')}</h2>
       <p className="t-2 text-[14px]">{managed ? t('settings.managed') : t('setup.mqtt.d')}</p>
       {!managed && (
         <>
           <label className="grid gap-1">
-            <span className="t-2 text-[13px]">{t('settings.broker')}</span>
-            <TextInput value={url} onChange={setUrl} placeholder="192.168.1.10" />
+            <span className="label">{t('settings.broker')}</span>
+            <TextInput value={url} onChange={setUrl} placeholder="mqtt://192.168.1.10:1883" />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1">
-              <span className="t-2 text-[13px]">{t('settings.user')}</span>
+              <span className="label">{t('settings.user')}</span>
               <TextInput value={user} onChange={setUser} />
             </label>
             <label className="grid gap-1">
-              <span className="t-2 text-[13px]">{t('settings.password')}</span>
+              <span className="label">{t('settings.password')}</span>
               <TextInput type="password" value={pw} onChange={setPw} />
             </label>
           </div>
@@ -83,39 +78,41 @@ export function SetupWizard({ onSkip }: { onSkip: () => void }) {
               {busy ? '…' : t('test')}
             </Button>
             {err && <span className="text-[14px] text-[var(--color-alert)]">{err}</span>}
-            {found && <span className="text-[14px] text-[var(--color-ok)]">{found.length ? `${t('setup.found')}: ${found.join(', ')}` : t('setup.notFound')}</span>}
+            {found && <span className="text-[14px] text-[var(--color-gain)]">{found.length ? `${t('setup.found')}: ${found.join(', ')}` : t('setup.notFound')}</span>}
           </div>
         </>
       )}
       <label className="grid gap-1">
-        <span className="t-2 text-[13px]">
+        <span className="label">
           {t('settings.heishamon')}: {t('settings.prefix')}
         </span>
         <TextInput value={prefix} onChange={setPrefix} />
       </label>
     </div>,
     <div key="start" className="grid gap-4">
-      <h2 className="text-[18px] font-semibold">{t('setup.finish')}</h2>
+      <h2 className="text-[19px] font-extrabold tracking-[-0.02em]">{t('setup.finish')}</h2>
       <p className="t-2 text-[14.5px]">{t('setup.safe')}</p>
-      <label className="flex items-start gap-3">
+      <label className="well flex items-center justify-between gap-4 px-4 py-3.5">
+        <span className="text-[13.5px] font-semibold">{t('setup.shadow')}</span>
         <Toggle checked={shadow} onChange={setShadow} label="shadow" />
-        <span className="text-[14px]">{t('setup.shadow')}</span>
       </label>
     </div>,
   ];
 
   return (
-    <div className="flex min-h-full items-center justify-center p-4">
-      <div className="surface w-full max-w-lg p-6">
-        <div className="mb-5 flex items-center gap-2.5">
-          <img src="./favicon.svg" alt="" className="h-8 w-8" />
-          <h1 className="text-[20px] font-semibold">{t('setup.title')}</h1>
-          <span className="t-3 num ml-auto text-[13px]">
-            {step + 1}/{steps.length}
-          </span>
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <div className="card w-full max-w-[520px] p-7">
+        <div className="mb-6 flex items-center gap-3">
+          <Logo size={34} />
+          <h1 className="text-[20px] font-extrabold tracking-[-0.02em]">{t('setup.title')}</h1>
+        </div>
+        <div className="mb-6 grid grid-cols-3 gap-1.5">
+          {steps.map((_, i) => (
+            <div key={i} className={cx('h-1 rounded-full', i <= step ? 'bg-[var(--color-accent)]' : 'bg-[var(--panel-3)]')} />
+          ))}
         </div>
         {steps[step]}
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-8 flex items-center justify-between">
           <Button kind="ghost" onClick={step === 0 ? onSkip : () => setStep(step - 1)}>
             {step === 0 ? t('setup.skip') : t('setup.back')}
           </Button>

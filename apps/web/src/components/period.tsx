@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { api, type DaySummary } from '../api';
 import type { Lang } from '../i18n';
-import { cx } from './ui';
+import { Segmented } from './ui';
 
-export type PeriodKind = 'now' | 'day' | 'week' | 'month';
+export type PeriodKind = 'day' | 'week' | 'month';
 
 interface PeriodState {
   kind: PeriodKind;
@@ -15,8 +15,9 @@ interface PeriodState {
   reset: () => void;
 }
 
+/** The period chosen on the history page; kept while switching tabs. */
 export const usePeriod = create<PeriodState>((set) => ({
-  kind: 'now',
+  kind: 'day',
   offset: 0,
   set: (kind) => set({ kind, offset: 0 }),
   shift: (d) => set((s) => ({ offset: Math.max(0, s.offset + d) })),
@@ -27,14 +28,16 @@ const DAY = 86_400_000;
 
 export interface Range {
   from: number;
+  /** End of the period (may lie in the future for the current period). */
+  end: number;
+  /** Last moment with data: now for the current period. */
   to: number;
-  /** Includes the current moment (live updates). */
   live: boolean;
   title: string;
   dates: string[];
 }
 
-function ymd(d: Date): string {
+export function ymd(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -43,27 +46,28 @@ export function periodRange(kind: PeriodKind, offset: number, lang: Lang, now = 
   const nl = lang === 'nl';
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
-  if (kind === 'now') return { from: now - 4 * 3600_000, to: now, live: true, title: nl ? 'Nu' : 'Now', dates: [ymd(today)] };
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  let start: Date;
+  let end: Date;
+  let title: string;
   if (kind === 'day') {
-    const start = new Date(today.getTime() - offset * DAY);
-    const end = new Date(start.getTime() + DAY);
-    const title = offset === 0 ? (nl ? 'Vandaag' : 'Today') : offset === 1 ? (nl ? 'Gisteren' : 'Yesterday') : start.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' });
-    return { from: start.getTime(), to: Math.min(end.getTime(), now), live: offset === 0, title, dates: [ymd(start)] };
-  }
-  if (kind === 'week') {
+    start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+    end = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset + 1);
+    title = offset === 0 ? (nl ? 'Vandaag' : 'Today') : offset === 1 ? (nl ? 'Gisteren' : 'Yesterday') : cap(start.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' }));
+  } else if (kind === 'week') {
     const dow = (today.getDay() + 6) % 7; // Monday = 0
-    const start = new Date(today.getTime() - (dow + offset * 7) * DAY);
-    const end = new Date(start.getTime() + 7 * DAY);
-    const title = offset === 0 ? (nl ? 'Deze week' : 'This week') : offset === 1 ? (nl ? 'Vorige week' : 'Last week') : `${start.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} – ${new Date(end.getTime() - DAY).toLocaleDateString(loc, { day: 'numeric', month: 'short' })}`;
-    const dates = Array.from({ length: 7 }, (_, i) => ymd(new Date(start.getTime() + i * DAY)));
-    return { from: start.getTime(), to: Math.min(end.getTime(), now), live: offset === 0, title, dates };
+    start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dow - offset * 7);
+    end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+    const last = new Date(end.getTime() - DAY);
+    title = offset === 0 ? (nl ? 'Deze week' : 'This week') : offset === 1 ? (nl ? 'Vorige week' : 'Last week') : `${start.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} - ${last.toLocaleDateString(loc, { day: 'numeric', month: 'short' })}`;
+  } else {
+    start = new Date(today.getFullYear(), today.getMonth() - offset, 1);
+    end = new Date(today.getFullYear(), today.getMonth() - offset + 1, 1);
+    title = cap(start.toLocaleDateString(loc, { month: 'long', year: start.getFullYear() === today.getFullYear() ? undefined : 'numeric' }));
   }
-  const start = new Date(today.getFullYear(), today.getMonth() - offset, 1);
-  const end = new Date(today.getFullYear(), today.getMonth() - offset + 1, 1);
-  const title = start.toLocaleDateString(loc, { month: 'long', year: start.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
-  const days = Math.round((end.getTime() - start.getTime()) / DAY);
-  const dates = Array.from({ length: days }, (_, i) => ymd(new Date(start.getTime() + i * DAY)));
-  return { from: start.getTime(), to: Math.min(end.getTime(), now), live: offset === 0, title: title.charAt(0).toUpperCase() + title.slice(1), dates };
+  const dates: string[] = [];
+  for (let d = new Date(start); d < end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) dates.push(ymd(d));
+  return { from: start.getTime(), end: end.getTime(), to: Math.min(end.getTime(), now), live: offset === 0, title, dates };
 }
 
 export function useRange(lang: Lang): Range {
@@ -78,32 +82,43 @@ export function useRange(lang: Lang): Range {
 
 export type Series = Record<string, [number, number][]>;
 
-export function useHistory(keys: string[], range: Range): Series {
+/** Sampled values for a time window; refreshed every minute while the window includes now. */
+export function useHistory(keys: string[], from: number, to: number, live: boolean): Series {
   const [data, setData] = useState<Series>({});
   const k = keys.join(',');
   useEffect(() => {
     let stop = false;
     const load = () =>
-      api<{ series: Series }>(`history?keys=${k}&from=${range.from}&to=${range.live ? Date.now() : range.to}`)
+      api<{ series: Series }>(`history?keys=${k}&from=${from}&to=${live ? Date.now() : to}`)
         .then((r) => !stop && setData(r.series))
         .catch(() => undefined);
     void load();
-    const i = range.live ? setInterval(load, 60_000) : undefined;
+    const i = live ? setInterval(load, 60_000) : undefined;
     return () => {
       stop = true;
       if (i) clearInterval(i);
     };
-  }, [k, range.from, range.to, range.live]);
+  }, [k, from, to, live]);
   return data;
 }
 
-export function useDays(range: Range): DaySummary[] {
+/** Daily totals for the given dates (missing days are left out). */
+export function useDays(dates: string[]): DaySummary[] {
   const [days, setDays] = useState<DaySummary[]>([]);
+  const key = dates.join(',');
   useEffect(() => {
-    void api<DaySummary[]>('stats/daily?days=400')
-      .then((d) => setDays(d.filter((x) => range.dates.includes(x.date))))
-      .catch(() => undefined);
-  }, [range.dates.join(',')]);
+    let stop = false;
+    const load = () =>
+      api<DaySummary[]>('stats/daily?days=400')
+        .then((d) => !stop && setDays(d.filter((x) => dates.includes(x.date))))
+        .catch(() => undefined);
+    void load();
+    const i = setInterval(load, 120_000);
+    return () => {
+      stop = true;
+      clearInterval(i);
+    };
+  }, [key]);
   return days;
 }
 
@@ -114,49 +129,48 @@ export function sumSeries(...list: ([number, number][] | undefined)[]): [number,
   return [...m.entries()].sort((a, b) => a[0] - b[0]);
 }
 
-const KINDS: PeriodKind[] = ['now', 'day', 'week', 'month'];
+/** Start and end of each run where the series is 1 (e.g. defrost). */
+export function bands(series: [number, number][] | undefined): [number, number][] {
+  const out: [number, number][] = [];
+  let start: number | undefined;
+  let last = 0;
+  for (const [ts, v] of series ?? []) {
+    if (v >= 0.5 && start === undefined) start = ts;
+    if (v < 0.5 && start !== undefined) {
+      out.push([start, ts]);
+      start = undefined;
+    }
+    last = ts;
+  }
+  if (start !== undefined) out.push([start, last]);
+  return out;
+}
+
 const LABELS: Record<Lang, Record<PeriodKind, string>> = {
-  nl: { now: 'Nu', day: 'Dag', week: 'Week', month: 'Maand' },
-  en: { now: 'Now', day: 'Day', week: 'Week', month: 'Month' },
+  nl: { day: 'Dag', week: 'Week', month: 'Maand' },
+  en: { day: 'Day', week: 'Week', month: 'Month' },
 };
 
-/** Floating period selector at the bottom of the screen. */
-export function PeriodBar({ lang }: { lang: Lang }) {
+/** Period selector: day, week or month, and stepping back and forth. */
+export function PeriodPicker({ lang }: { lang: Lang }) {
   const { kind, offset, set, shift, reset } = usePeriod();
   const r = periodRange(kind, offset, lang);
+  const nl = lang === 'nl';
+  const nav = 'flex h-8 w-8 items-center justify-center rounded-[9px] t-2 transition-colors hover:bg-[var(--panel-3)] hover:t-ink disabled:opacity-25 disabled:hover:bg-transparent';
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))] md:left-60">
-      <div className="pointer-events-auto w-full max-w-md overflow-hidden rounded-[22px] border b-line bg-panel shadow-[0_10px_40px_rgba(0,0,0,0.55)]">
-        {kind !== 'now' && (
-          <div className="flex items-center justify-between px-2 py-1.5">
-            <button type="button" aria-label="Previous" onClick={() => shift(1)} className="rounded-full p-2 hover:bg-[var(--panel-2)]">
-              <ChevronLeft size={22} />
-            </button>
-            <span className="text-[16px] font-semibold">{r.title}</span>
-            <span className="flex">
-              <button type="button" aria-label="Next" disabled={offset === 0} onClick={() => shift(-1)} className="rounded-full p-2 hover:bg-[var(--panel-2)] disabled:opacity-25">
-                <ChevronRight size={22} />
-              </button>
-              <button type="button" aria-label="Latest" disabled={offset === 0} onClick={reset} className="rounded-full p-2 hover:bg-[var(--panel-2)] disabled:opacity-25">
-                <ChevronsRight size={22} />
-              </button>
-            </span>
-          </div>
-        )}
-        <div className="grid grid-cols-4 gap-1 bg-[var(--bg)]/40 p-1.5" role="tablist" aria-label="Period">
-          {KINDS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={k === kind}
-              onClick={() => set(k)}
-              className={cx('rounded-2xl py-2.5 text-[15px] font-semibold transition-colors', k === kind ? 'bg-[var(--panel-2)] t-ink' : 't-2 hover:t-ink')}
-            >
-              {LABELS[lang][k]}
-            </button>
-          ))}
-        </div>
+    <div className="flex flex-wrap items-center gap-2.5">
+      <Segmented ariaLabel={nl ? 'Periode' : 'Period'} value={kind} onChange={set} options={(['day', 'week', 'month'] as const).map((k) => ({ value: k, label: LABELS[lang][k] }))} />
+      <div className="flex items-center rounded-[12px] bg-[var(--panel-2)] p-[3px]">
+        <button type="button" className={nav} aria-label={nl ? 'Vorige' : 'Previous'} onClick={() => shift(1)}>
+          <ChevronLeft size={18} strokeWidth={2.4} />
+        </button>
+        <span className="min-w-[9.5rem] px-1 text-center text-[13.5px] font-bold">{r.title}</span>
+        <button type="button" className={nav} aria-label={nl ? 'Volgende' : 'Next'} disabled={offset === 0} onClick={() => shift(-1)}>
+          <ChevronRight size={18} strokeWidth={2.4} />
+        </button>
+        <button type="button" className={nav} aria-label={nl ? 'Naar nu' : 'Latest'} disabled={offset === 0} onClick={reset}>
+          <ChevronsRight size={18} strokeWidth={2.4} />
+        </button>
       </div>
     </div>
   );
