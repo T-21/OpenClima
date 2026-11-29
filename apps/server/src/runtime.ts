@@ -111,6 +111,8 @@ export class Runtime extends EventEmitter {
     this.setMaxListeners(100);
     this.cfg = parseConfig(store.getJson('config') ?? {});
     this.mem = normalizeMemory(store.getJson('memory') ?? emptyMemory());
+    // Connection state from before the restart says nothing about now.
+    this.mem.prev.online = undefined;
     this.mqtt = new MqttConnection({ topic: `${this.cfg.homeassistant.baseTopic}/status`, online: 'online', offline: 'offline' });
     this.adapter = new HeishaMonAdapter(this.heishaOptions(), (t, p) => this.mqtt.publish(t, p));
     this.sensors = new SensorHub((id) => this.ha.value(id));
@@ -478,6 +480,10 @@ export class Runtime extends EventEmitter {
     if (prev.control.mode !== next.control.mode) {
       this.shadow.clear();
       this.emitEvent({ ts: Date.now(), level: 'info', source, code: 'control.mode', message: `Control mode: ${next.control.mode}`, params: { mode: next.control.mode } });
+    }
+    const sections = (Object.keys(next) as (keyof Config)[]).filter((k) => k !== 'auth' && changed(prev[k], next[k]));
+    if (sections.length && source !== 'scheduler-internal') {
+      this.emitEvent({ ts: Date.now(), level: 'info', source, code: 'config.changed', message: `Settings changed (${source}): ${sections.join(', ')}`, params: { sections: sections.join(', '), by: source } });
     }
     this.discovery.onConfigChanged(prev, next);
     this.emit('config', redactConfig(next));

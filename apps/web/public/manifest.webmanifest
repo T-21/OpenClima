@@ -1,0 +1,9 @@
+{
+  "name": "OpenClima",
+  "short_name": "OpenClima",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#15212a",
+  "theme_color": "#15212a",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

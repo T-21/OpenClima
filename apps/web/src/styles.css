@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-semi-condensed/500.css';
+@import '@fontsource/barlow-semi-condensed/600.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-num: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+  --color-paper: #edf1f0;
+  --color-panel: #f8faf9;
+  --color-ink: #18252c;
+  --color-ink-2: #4b5b62;
+  --color-ink-3: #7f8d92;
+  --color-line: #cfd8d7;
+  --color-cold: #3f86b5;
+  --color-warm: #e3a13a;
+  --color-hot: #d06b32;
+  --color-water: #2c8c80;
+  --color-alert: #c8553d;
+  --color-ok: #3d8f5a;
+}
+
+:root {
+  color-scheme: light;
+  --bg: var(--color-paper);
+  --panel: var(--color-panel);
+  --ink: var(--color-ink);
+  --ink-2: var(--color-ink-2);
+  --ink-3: var(--color-ink-3);
+  --line: var(--color-line);
+  --focus: #2c8c80;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #15212a;
+  --panel: #1c2a34;
+  --ink: #e4ebea;
+  --ink-2: #a9b7b9;
+  --ink-3: #75868a;
+  --line: #2d3d48;
+  --focus: #5cc3b5;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.surface {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.t-ink {
+  color: var(--ink);
+}
+.t-2 {
+  color: var(--ink-2);
+}
+.t-3 {
+  color: var(--ink-3);
+}
+.b-line {
+  border-color: var(--line);
+}
+.bg-panel {
+  background: var(--panel);
+}
+.bg-page {
+  background: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.field {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 36px;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--focus);
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.pipe-flow {
+  stroke-dasharray: 6 18;
+  animation: flow 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipe-flow {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}

@@ -240,7 +240,7 @@ export async function createHttp(rt: Runtime, webDir: string): Promise<FastifyIn
   /* ----------------------------------------------------------- static */
   const dir = resolve(webDir);
   if (existsSync(dir)) {
-    await app.register(fastifyStatic, { root: dir, prefix: '/', index: ['index.html'], wildcard: false });
+    await app.register(fastifyStatic, { root: dir, prefix: '/', index: ['index.html'] });
     app.setNotFoundHandler((req, res) => {
       if (req.url.startsWith('/api/')) return res.code(404).send({ ok: false, message: 'Not found' });
       return res.sendFile('index.html');

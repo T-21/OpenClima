@@ -81,10 +81,10 @@ export function runPumpSpeed(ctx: TickContext): void {
     ctx.status.functions.pumpSpeed = { enabled: true, available, active: false, state: hp.defrosting ? 'defrost' : 'power_off' };
     return;
   }
-  let mode: 'idle' | 'heat' | 'dhw';
+  let mode: 'standby' | 'heat' | 'dhw';
   if (hp.valve === 'dhw' || hp.sterilization) mode = 'dhw';
   else if ((hp.compressorHz ?? 0) > 0) mode = 'heat';
-  else mode = 'idle';
+  else mode = 'standby';
   const pct = mode === 'dhw' ? p.dhwPercent : mode === 'heat' ? p.heatPercent : p.idlePercent;
   ctx.claims.push({ channel: 'pumpMaxDutyPercent', value: pct, priority: PRIORITY.pumpSpeed, restore: false, owner: 'pumpSpeed' });
   ctx.status.functions.pumpSpeed = { enabled: true, available, active: true, state: mode, detail: { percent: pct } };

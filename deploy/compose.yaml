@@ -1,0 +1,35 @@
+# OpenClima with Docker Compose.
+#
+#   docker compose -f deploy/compose.yaml up -d
+#
+# Already have an MQTT broker (for example the Mosquitto add-on in Home Assistant)?
+# Then start only openclima:  docker compose -f deploy/compose.yaml up -d openclima
+# and enter the broker address in the setup wizard.
+
+services:
+  openclima:
+    image: ghcr.io/t-21/openclima:latest
+    container_name: openclima
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    volumes:
+      - openclima-data:/data
+    environment:
+      - TZ=Europe/Amsterdam
+
+  # Optional broker. HeishaMon and OpenClima both connect to it.
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: unless-stopped
+    profiles: ["broker"]
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+volumes:
+  openclima-data:
+  mosquitto-data:
