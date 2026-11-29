@@ -1,0 +1,27 @@
+{
+  "name": "openclima",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open source heat pump control. First adapter: Panasonic Aquarea via HeishaMon.",
+  "author": "Toine Pel",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @openclima/server --filter @openclima/web dev",
+    "dev:sim": "pnpm --filter @openclima/simulator start -- --broker",
+    "build": "pnpm --filter @openclima/web build && pnpm --filter @openclima/server build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
