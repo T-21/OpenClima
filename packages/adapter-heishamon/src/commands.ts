@@ -40,6 +40,7 @@ export class CommandManager {
   private queue: PendingCommand[] = [];
   private inflight = new Map<string, PendingCommand>();
   private lastSendAt = -Infinity;
+  private failed = new Map<string, { payload: string; until: number }>();
 
   constructor(
     private opts: CommandManagerOptions,
@@ -61,6 +62,10 @@ export class CommandManager {
 
   enqueue(spec: CommandSpec, now: number): void {
     if (this.has(spec.key, spec.payload)) return;
+    // After a failure, do not hammer the heat pump with the same command.
+    const f = this.failed.get(spec.key);
+    if (f && f.payload === spec.payload && now < f.until) return;
+    this.failed.delete(spec.key);
     const existing = this.queue.findIndex((c) => c.key === spec.key);
     const cmd: PendingCommand = { ...spec, attempts: 0, queuedAt: now };
     if (existing >= 0) {
@@ -84,6 +89,7 @@ export class CommandManager {
           this.onEvent({ type: 'retry', cmd });
           if (!this.queue.some((c) => c.key === key)) this.queue.unshift(cmd);
         } else {
+          this.failed.set(key, { payload: cmd.payload, until: now + 5 * 60_000 });
           this.onEvent({ type: 'failed', cmd });
         }
       }
